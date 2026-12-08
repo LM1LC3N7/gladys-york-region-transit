@@ -62,6 +62,15 @@ export const BIKE_EVENTS = {
 /** @type {Map<string, unknown>} previous reading, per blueprint key. */
 const previousReadings = new Map();
 
+/**
+ * Forget the previous reading of one device: the next one starts afresh
+ * (a device in outage, src/devices/outage.js).
+ * @param {string} key the blueprint key
+ */
+export function forgetSceneReading(key) {
+  previousReadings.delete(key);
+}
+
 /** Forget every previous reading (configuration change, tests). */
 export function clearSceneMemory() {
   previousReadings.clear();

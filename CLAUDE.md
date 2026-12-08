@@ -61,7 +61,8 @@ batch the pushes (one push a day at most, unless asked otherwise).
 ## Layout
 
 ```
-index.js                      SDK wiring only: handlers, connect, status
+index.js                      builds the SDK object, starts src/app.js
+src/app.js                    SDK wiring: handlers, lifecycle, status (tested on a fake Gladys)
 src/network.js                the network: operator, feeds, key, lines, bike share
 src/config.js                 defaults, type coercion, watch-list mini-syntax, request estimate
 src/configLoader.js           getConfig() on `connected`, tried again until it answers
@@ -83,6 +84,7 @@ src/devices/stateCache.js     drops the states that did not move since the last 
 src/devices/publish.js        publishes only to the features the created device has
 src/devices/readings.js       last reading per device, shared with the widgets
 src/devices/refreshLoop.js    the container's own ticker over the created devices
+src/devices/outage.js         reads failing in a row: unknown states once, status line
 src/scenes/triggers.js        scene events, computed between two polls of a device
 src/scenes/actions.js         scene actions: a fresh read handed to the scene
 src/widgets/index.js          dashboard widgets

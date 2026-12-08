@@ -125,8 +125,8 @@ export function pauseFor(failures, asked) {
   return Math.min(PAUSE_MAX_MS, Math.max(growing, asked ?? 0));
 }
 
-function recordFailure(key, asked) {
-  const failures = (pauses.get(key)?.failures ?? 0) + 1;
+function recordFailure(key, asked, atLeast = 0) {
+  const failures = Math.max((pauses.get(key)?.failures ?? 0) + 1, atLeast);
   const ms = pauseFor(failures, asked);
   pauses.set(key, { until: clock.monotonic() + ms, failures });
   logger.warn(`${key}: failure #${failures}, paused for ${Math.round(ms / 1000)} s`);
@@ -138,6 +138,17 @@ function recordSuccess(key) {
   pauses.delete(key);
   schedulePausesSave();
 }
+
+/**
+ * The bodies that broke off in a row, per source key: a server that answers
+ * its headers then stalls (cut by the timeout) or resets the body counts as
+ * not answering, and its pause grows like one, although its headers lifted
+ * the previous pause.
+ * @type {Map<string, number>}
+ */
+const bodyFailures = new Map();
+/** The source key of each response `request` returned. */
+const responseKeys = new WeakMap();
 
 /**
  * The time left before a source may be read again, in ms (0: now).
@@ -152,6 +163,7 @@ export function pausedFor(url) {
 /** Forget every pause (tests). */
 export function clearPauses() {
   pauses.clear();
+  bodyFailures.clear();
 }
 
 // --- Pauses in /data ----------------------------------------------------------
@@ -266,6 +278,7 @@ export async function resetPauseStore() {
   clearTimeout(loadTimer);
   loadTimer = null;
   pauses.clear();
+  bodyFailures.clear();
 }
 
 // --- Requests -----------------------------------------------------------------
@@ -301,6 +314,7 @@ export async function request(url, { headers = {} } = {}) {
   } else {
     recordSuccess(key);
   }
+  responseKeys.set(response, key);
   return response;
 }
 
@@ -319,14 +333,26 @@ export async function readBody(response, maxBytes = MAX_BODY_BYTES) {
     throw new ResponseTooLargeError(maxBytes);
   }
   if (!response.body) return new Uint8Array(0);
+  const key = responseKeys.get(response);
   const chunks = [];
   let size = 0;
-  for await (const chunk of response.body) {
-    size += chunk.byteLength;
-    // Throwing out of the loop cancels the stream: nothing more is read.
-    if (size > maxBytes) throw new ResponseTooLargeError(maxBytes);
-    chunks.push(chunk);
+  try {
+    for await (const chunk of response.body) {
+      size += chunk.byteLength;
+      // Throwing out of the loop cancels the stream: nothing more is read.
+      if (size > maxBytes) throw new ResponseTooLargeError(maxBytes);
+      chunks.push(chunk);
+    }
+  } catch (err) {
+    // A body cut by the timeout or reset: the source did not answer.
+    if (key && !(err instanceof ResponseTooLargeError)) {
+      const failures = (bodyFailures.get(key) ?? 0) + 1;
+      bodyFailures.set(key, failures);
+      recordFailure(key, null, failures);
+    }
+    throw err;
   }
+  if (key) bodyFailures.delete(key);
   const body = new Uint8Array(size);
   let offset = 0;
   for (const chunk of chunks) {

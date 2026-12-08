@@ -30,8 +30,7 @@ This product includes data derived from the York Region Transit static GTFS
 (gtfs/stops.json, gtfs/routes.json).
 
 Contains public transit Information made available under YRT's Open Data
-Licence (version 2.0,
-https://www.yrt.ca/en/about-us/open-data-licence-agreement.aspx). The
+Licence (https://www.yrt.ca/en/about-us/open-data-licence-agreement.aspx). The
 Information is provided "as is", without warranty. Its use here does not
 imply any official status, nor any endorsement by York Region Transit or the
 Regional Municipality of York. The licence does not cover their logos,

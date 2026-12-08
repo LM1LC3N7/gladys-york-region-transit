@@ -46,7 +46,11 @@ const DEPARTED_GRACE_SECONDS = 30;
 // A feed whose header is older than this is not real-time any more: the
 // operator's side has stalled. It is still served (it is the best information
 // there is), but the logs say so once.
-const STALE_FEED_SECONDS = 10 * 60;
+export const STALE_FEED_SECONDS = 10 * 60;
+
+// How often the operator rebuilds its TripUpdates feed (YRT: header
+// timestamps 30 s apart): the feed is never read again sooner.
+export const FEED_REBUILD_MS = 30_000;
 
 // A network without a real-time feed (RTC Québec) never reads one: the label
 // only has to exist.
@@ -313,8 +317,10 @@ export async function getTripUpdates(
 ) {
   const key = `${config.api_key}\u0000${watchedStopIds(stops).join(',')}`;
   // A tenth of the interval of tolerance, like the poll schedule: the poll of
-  // the last stop of a cycle must not trigger a second read of the feed.
-  const maxAgeMs = config.departures_poll_frequency * 1000 * 0.9;
+  // the last stop of a cycle must not trigger a second read of the feed. But
+  // never under FEED_REBUILD_MS: at the 30 s minimum, the tolerance would
+  // read every 27 s a feed the operator rebuilds every 30 s.
+  const maxAgeMs = Math.max(config.departures_poll_frequency * 1000 * 0.9, FEED_REBUILD_MS);
   // The age of the cache is read on the monotonic clock (`mono`): a wall
   // clock set back must not keep an old feed "fresh" until it catches up.
   if (!fresh && feedCache && feedCache.key === key && mono - feedCache.mono < maxAgeMs) {

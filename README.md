@@ -93,7 +93,7 @@ architecture and the conventions.
 ## Data and licences
 
 - Stop list, real time and alerts: York Region Transit data, under the
-  [YRT Open Data Licence 2.0](https://www.yrt.ca/en/about-us/open-data-licence-agreement.aspx)
+  [YRT Open Data Licence](https://www.yrt.ca/en/about-us/open-data-licence-agreement.aspx)
   (use, adaptation and redistribution allowed, commercial use included; no
   endorsement implied; no logo or trademark granted; provided "as is").
 - Directions and stop descriptions: [Transitous](https://transitous.org/sources/)

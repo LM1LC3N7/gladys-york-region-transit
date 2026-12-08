@@ -309,3 +309,56 @@ test('the pauses are cleared between stubs (tests only)', () => {
   clearPauses();
   assert.equal(pausedFor(TRIPS), 0);
 });
+
+test('a body that breaks off pauses its source, growing, although its headers came', async () => {
+  const realFetch = globalThis.fetch;
+  let sent = 0;
+  globalThis.fetch = async () => {
+    sent += 1;
+    // The headers come, then the body is cut (a reset, or the timeout).
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new Uint8Array([1, 2]));
+        controller.error(new DOMException('The operation was aborted', 'TimeoutError'));
+      },
+    });
+    return new Response(body, { status: 200 });
+  };
+  try {
+    await assert.rejects(readBody(await request(TRIPS)), /aborted/);
+    assert.equal(pausedFor(TRIPS), PAUSE_MIN_MS);
+    await assert.rejects(request(TRIPS), SourcePausedError);
+    assert.equal(sent, 1);
+    clock.advance(PAUSE_MIN_MS);
+    await assert.rejects(readBody(await request(TRIPS)), /aborted/);
+    assert.equal(pausedFor(TRIPS), 2 * PAUSE_MIN_MS, 'a second body cut in a row doubles');
+    assert.equal(pausedFor(ALERTS), 0, 'the other path is not touched');
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  // A body read whole forgets the count.
+  clock.advance(2 * PAUSE_MIN_MS);
+  stubFetch({ '/TripUpdates': 'ok' });
+  await readBody(await request(TRIPS));
+  restoreFetch();
+  globalThis.fetch = async () =>
+    new Response(
+      new ReadableStream({
+        start(controller) {
+          controller.error(new Error('reset'));
+        },
+      }),
+    );
+  try {
+    await assert.rejects(readBody(await request(TRIPS)), /reset/);
+    assert.equal(pausedFor(TRIPS), PAUSE_MIN_MS);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('an oversized body is not a failure of the source: no pause', async () => {
+  stubFetch({ '/TripUpdates': new Uint8Array(32) });
+  await assert.rejects(readBody(await request(TRIPS), 8), ResponseTooLargeError);
+  assert.equal(pausedFor(TRIPS), 0);
+});

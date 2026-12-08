@@ -51,14 +51,19 @@ are grey: "~12 min" means "scheduled in 12 minutes".
 - **Buses and Viva**: the YRT real-time predictions (GTFS-Realtime, open, no
   key), read once a minute for all your stops at once.
 - **Directions and stop descriptions**: Transitous, a free community
-  service, asked at most once a day per stop.
+  service, asked about once a day per stop (a restart of the integration
+  asks again).
 - **Viva line status**: the YRT service alerts, read every 2 minutes.
 
 When a YRT server answers with an error, is overloaded (HTTP 429, 5xx) or
 does not answer, the integration leaves it alone for a minute, then 2, 4…
 up to 6 hours, or longer if the server asks for it (`Retry-After`, capped at
-6 hours). The stop device then shows when the next try is. This pause
-survives a restart of the integration.
+6 hours). This pause survives a restart of the integration. One failed
+read changes nothing on the devices; after 3 failed reads in a row (or 5
+minutes), they show 999 and an empty route (stops), `Unknown` (Viva lines)
+and “No data right now” in the summary, and the status line of the
+integration says when the next try is, until the next good read. The
+widgets and the scene actions say it too.
 
 ## Watching other stops (work, school…)
 
@@ -107,7 +112,8 @@ Viva routes are named the way they are signed: `Viva Blue`, `Viva Blue B`,
 (`Normal`, `Disrupted`, `Notice` or `Unknown`) and the **message** of the
 YRT alert. No service, reduced service or major delays are a disruption; a
 detour or any other announcement is a notice. Alerts about a single stop do
-not change the status of a line.
+not change the status of a line. `Unknown`: the YRT alerts feed is more than
+10 minutes old, or has not been read for a while.
 
 ## Scenes
 
@@ -133,7 +139,7 @@ not change the status of a line.
 | "Gladys did not share the location of your house" | Reinstall the integration and accept the location access, or type stop numbers.                        |
 | Nothing in the Discover tab                       | Read the message of the configuration page: it says what is missing.                                   |
 | "Stop … is not in the YRT stop list"              | Check the number on the sign. A brand new stop comes with the next version of the integration.         |
-| "YRT did not answer well lately: next try in …"   | Nothing to do: the integration tries again by itself at that time.                                     |
+| "YRT did not answer well lately: next try in …"   | Nothing to do: the integration tries again by itself at that time; the devices show 999 / `Unknown`.   |
 | A stop stays at 999                               | No departure coming (at night), or a route filter matching no route of the stop.                       |
 
 ## Privacy, data and licences
@@ -141,7 +147,7 @@ not change the status of a line.
 - The house location is only used to look the nearby stops up, in the stop
   list shipped with the integration: it is sent nowhere.
 - Contains public transit Information made available under YRT's Open Data
-  Licence ([YRT Open Data Licence 2.0](https://www.yrt.ca/en/about-us/open-data-licence-agreement.aspx)):
+  Licence ([YRT Open Data Licence](https://www.yrt.ca/en/about-us/open-data-licence-agreement.aspx)):
   the stop list (from the YRT static GTFS, through the copy kept by the
   [Mobility Database](https://mobilitydatabase.org/feeds/gtfs/mdb-728),
   updated with every version), the real time and the alerts. The data comes

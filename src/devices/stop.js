@@ -121,6 +121,12 @@ const NO_SOURCE_MESSAGE = {
   fr: `Aucune ${NETWORK.realtime?.keyLabel?.fr ?? 'clé d’API'}, et les passages sans clé sont désactivés : ajoutez une clé dans la configuration.`,
 };
 
+/** The summary of a stop whose source has not answered for a while. */
+export const NO_DATA_SUMMARY = {
+  en: 'No data right now: departures unknown.',
+  fr: 'Pas de données pour l’instant : passages inconnus.',
+};
+
 const UNKNOWN_STOP_MESSAGE = (code) => ({
   en: `Stop ${code} is not in the ${NETWORK.operator} stop list: check the number on the sign, or update the integration.`,
   fr: `L’arrêt ${code} n’est pas dans la liste des arrêts ${NETWORK.operator} : vérifiez le numéro sur le panneau, ou mettez l’intégration à jour.`,
@@ -262,6 +268,33 @@ export function createStopBlueprint(stop) {
             }),
           );
       }
+    },
+
+    /**
+     * Nothing known: the "no departure" sentinel, no route, and a summary
+     * saying the data is missing. Published once by an outage
+     * (src/devices/outage.js), so a "2 min" from before it is not left on
+     * screen.
+     */
+    outageStates(gladys, config) {
+      const ids = gladys.externalIds(DEVICE_TYPE, platformId);
+      const states = [
+        {
+          device_feature_external_id: ids.feature(SUMMARY_FEATURE),
+          text: NO_DATA_SUMMARY[config.language],
+        },
+      ];
+      for (let rank = 1; rank <= config.max_departures; rank += 1) {
+        states.push({
+          device_feature_external_id: ids.feature(departureFeatureKey(rank)),
+          state: NO_DEPARTURE_MINUTES,
+        });
+        states.push({
+          device_feature_external_id: ids.feature(departureRouteFeatureKey(rank)),
+          text: '',
+        });
+      }
+      return states;
     },
 
     async onPoll(gladys, config) {

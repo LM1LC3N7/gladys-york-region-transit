@@ -38,8 +38,11 @@ export function lineAlert(
   };
 }
 
-/** An alerts feed, encoded. */
-export function alertsFeed(alerts = [], timestamp = 1_760_100_000) {
+/**
+ * An alerts feed, encoded. Dated now by default: a feed older than 10 minutes
+ * makes every line unknown (src/api/lines.js).
+ */
+export function alertsFeed(alerts = [], timestamp = Math.floor(Date.now() / 1000)) {
   return encodeFeed({
     timestamp,
     entities: alerts.map((alert, index) => ({ id: `alert-${index}`, alert })),

@@ -9,7 +9,8 @@
   with an open GTFS-Realtime TripUpdates + alerts feed and no bike share,
   which is the YRT case. Only `src/network.js`, `gtfs/`, the texts and the
   shared guards below differ.
-- **No logo, no cover logo**: the YRT Open Data Licence 2.0 excludes "public
+- **No logo, no cover logo**: the YRT Open Data Licence (no version number on its
+  page: none is quoted) excludes "public
   sector logos, trademarks, slogans or crests" and forbids suggesting
   official status or endorsement. The cover is a plain generated card with
   the descriptive name; the docs, README and notices say "unofficial, not
@@ -48,12 +49,36 @@
   and the age of the TripUpdates cache (`mono` option of `getTripUpdates` /
   `fetchDepartures`); the wall clock stays for the countdowns (the feed gives
   absolute times) and the dates in /data. The other caches (Transitous
-  descriptions, lines reading) still age on the wall clock, as in the
-  sisters: a clock set back keeps them up to their age longer (a day for a
-  stop description), never reads faster.
+  descriptions, lines reading, state cache republication) still age on the
+  wall clock, as in the sisters: a clock set back keeps them up to their age
+  longer (a day for a stop description); a clock jumping forward ages them
+  at once, so Transitous or the widget may be asked once sooner. No guard
+  depends on them (the read throttle and the pauses are monotonic).
 - **Dockerfile**: copies `gtfs/`, `LICENSE` and `THIRD_PARTY_NOTICES.md`.
   The template workflows are unchanged.
 - **No `keywords`** in the manifest.
+- **Category `transport`** (review r1, I4): checked in the store validator
+  (`~/code/ref/integration-store` src/constants.js, added with `vehicles`,
+  `servers`, `leisure`) and in the core constants.
+- **Review r1 (2026-12-08)**:
+  - alerts feed: an empty body or one without a header timestamp is a decode
+    error (never "every line normal"); a header older than 10 min
+    (`STALE_FEED_SECONDS`) makes every line `unknown` (`src/api/lines.js`);
+  - outage (`src/devices/outage.js`): 3 failed reads in a row, or 5 min since
+    the first, publish once 999 / empty route / "No data right now" (stops)
+    and `Unknown` (lines), drop the scene memory of the device (no event
+    across the hole), and the status line says it (not "connected" when every
+    created device is down). 999 is the existing "no departure" sentinel: an
+    integer feature cannot hold "unknown", the summary says the data is
+    missing;
+  - wiring moved to `src/app.js`, tested on a fake Gladys (getConfig failing
+    in `connected` then the recovery, `disconnected`, pauses at start and
+    shutdown); polls and device events ignored until the configuration is
+    read; a configuration saved again unchanged drops no cache; a device
+    update (rename) is not read out of its interval;
+  - a body cut after the headers (timeout, reset) pauses its source, growing
+    with the cuts in a row; the TripUpdates feed is never read again under
+    30 s (`FEED_REBUILD_MS`), whatever the tick tolerance.
 
 ## Open questions for Louis
 
@@ -64,6 +89,17 @@
   it takes personal data.
 
 ## Next
+
+- Not done from review r1: a 200 whose body does not decode does not pause
+  the source (the last good read stands in for TripUpdates); a body cut by
+  the timeout still reaches the user as "unreachable" without a bilingual
+  message; the alerts are read without the 30 s floor (lines minimum 30 s,
+  0.9 tolerance).
+- To port to the sisters (edmonton, ttc, stm, calgary… same code base):
+  category `transport` (edmonton/ttc/stm still declare `services`), the
+  alerts header/stale check, `src/devices/outage.js`, `src/app.js` with its
+  test, the body-cut pause, `FEED_REBUILD_MS`, the unchanged-config and
+  device-update reads, the refresh overlap test.
 
 - Port the pause, the bounded bodies and the configuration retry to the
   seven sister repositories.

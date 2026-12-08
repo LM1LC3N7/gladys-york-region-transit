@@ -56,15 +56,21 @@ un **~** et sont en gris : « ~12 min » veut dire « prévu dans 12 minutes ».
   ouvertes, sans clé), lues une fois par minute pour tous vos arrêts à la
   fois.
 - **Directions et descriptions des arrêts** : Transitous, un service
-  communautaire gratuit, interrogé au plus une fois par jour et par arrêt.
+  communautaire gratuit, interrogé environ une fois par jour et par arrêt
+  (un redémarrage de l’intégration l’interroge à nouveau).
 - **État des lignes Viva** : les alertes de service YRT, lues toutes les 2
   minutes.
 
 Quand un serveur YRT répond par une erreur, est surchargé (HTTP 429, 5xx) ou
 ne répond pas, l’intégration le laisse tranquille une minute, puis 2, 4…
 jusqu’à 6 heures, ou plus longtemps si le serveur le demande (`Retry-After`,
-plafonné à 6 heures). L’appareil de l’arrêt indique alors l’heure du prochain
-essai. Cette pause survit à un redémarrage de l’intégration.
+plafonné à 6 heures). Cette pause survit à un redémarrage de l’intégration.
+Une lecture manquée ne change rien sur les appareils ; après 3 lectures
+manquées de suite (ou 5 minutes), ils affichent 999 et une ligne vide
+(arrêts), `Inconnu` (lignes Viva) et « Pas de données pour l’instant » dans
+le résumé, et la ligne d’état de l’intégration indique le prochain essai,
+jusqu’à la prochaine bonne lecture. Les widgets et les actions de scène le
+disent aussi.
 
 ## Surveiller d’autres arrêts (travail, école…)
 
@@ -113,7 +119,9 @@ Les lignes Viva portent leur nom affiché : `Viva Blue`, `Viva Blue B`,
 (`Normal`, `Perturbé`, `Avis` ou `Inconnu`) et le **message** de l’alerte
 YRT. Un service interrompu ou réduit, ou de gros retards, sont une
 perturbation ; un détour ou une autre annonce, un avis. Les alertes qui ne
-visent qu’un arrêt ne changent pas l’état d’une ligne.
+visent qu’un arrêt ne changent pas l’état d’une ligne. `Inconnu` : le flux
+d’alertes YRT date de plus de 10 minutes, ou n’a pas pu être lu depuis un
+moment.
 
 ## Scènes
 
@@ -134,14 +142,14 @@ visent qu’un arrêt ne changent pas l’état d’une ligne.
 
 ## Dépannage
 
-| Message ou symptôme                                              | Que faire                                                                                               |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| « renseignez l’adresse de votre maison »                         | _Paramètres → Maisons_ : placez la maison sur la carte, puis enregistrez de nouveau la configuration.   |
-| « Gladys n’a pas partagé la position de votre maison »           | Réinstallez l’intégration en acceptant l’accès à la position, ou tapez des numéros d’arrêt.             |
-| Rien dans l’onglet Découverte                                    | Lisez le message de la page de configuration : il dit ce qui manque.                                    |
-| « L’arrêt … n’est pas dans la liste des arrêts YRT »             | Vérifiez le numéro sur le panneau. Un arrêt tout neuf arrive avec la version suivante de l’intégration. |
-| « YRT a mal répondu ces derniers temps : prochain essai dans … » | Rien à faire : l’intégration réessaie d’elle-même à ce moment-là.                                       |
-| Un arrêt reste à 999                                             | Aucun passage à venir (la nuit), ou un filtre de lignes qui ne correspond à aucune ligne de l’arrêt.    |
+| Message ou symptôme                                              | Que faire                                                                                                   |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| « renseignez l’adresse de votre maison »                         | _Paramètres → Maisons_ : placez la maison sur la carte, puis enregistrez de nouveau la configuration.       |
+| « Gladys n’a pas partagé la position de votre maison »           | Réinstallez l’intégration en acceptant l’accès à la position, ou tapez des numéros d’arrêt.                 |
+| Rien dans l’onglet Découverte                                    | Lisez le message de la page de configuration : il dit ce qui manque.                                        |
+| « L’arrêt … n’est pas dans la liste des arrêts YRT »             | Vérifiez le numéro sur le panneau. Un arrêt tout neuf arrive avec la version suivante de l’intégration.     |
+| « YRT a mal répondu ces derniers temps : prochain essai dans … » | Rien à faire : l’intégration réessaie d’elle-même à ce moment-là ; les appareils affichent 999 / `Inconnu`. |
+| Un arrêt reste à 999                                             | Aucun passage à venir (la nuit), ou un filtre de lignes qui ne correspond à aucune ligne de l’arrêt.        |
 
 ## Vie privée, données et licences
 
@@ -149,7 +157,7 @@ visent qu’un arrêt ne changent pas l’état d’une ligne.
   liste fournie avec l’intégration : elle n’est envoyée nulle part.
 - Contains public transit Information made available under YRT's Open Data
   Licence (contient des informations de transport public mises à disposition
-  sous la [licence de données ouvertes YRT 2.0](https://www.yrt.ca/en/about-us/open-data-licence-agreement.aspx)) :
+  sous la [licence de données ouvertes YRT](https://www.yrt.ca/en/about-us/open-data-licence-agreement.aspx)) :
   la liste des arrêts (tirée du GTFS statique YRT, par la copie que garde la
   [Mobility Database](https://mobilitydatabase.org/feeds/gtfs/mdb-728), mise
   à jour à chaque version), le temps réel et les alertes. Les données sont

@@ -16,6 +16,7 @@ import {
   redact,
   setPolledStops,
   STALE_FEED_MAX_MS,
+  FEED_REBUILD_MS,
 } from '../src/api/realtime.js';
 import { GtfsRealtimeDecodeError } from '../src/api/gtfsRealtime.js';
 import { NETWORK } from '../src/network.js';
@@ -284,5 +285,18 @@ test('a wall clock set back an hour neither keeps the feed fresh nor reads it ea
   assert.equal(calls.length, 2);
   // An hour forward on the wall clock, 10 s later: not read again.
   await fetchDepartures(config, stop, { now: NOW_MS + 3_600_000, mono: 71_000 });
+  assert.equal(calls.length, 2);
+});
+
+test('the feed is never read again under 30 s, the minimum interval included', async () => {
+  const fast = normalizeConfig({ stops: '4461', departures_poll_frequency: 30 });
+  const calls = stubFetch({ [FEED]: feed() });
+  await getTripUpdates(fast, { now: NOW_MS, mono: 0 });
+  // 28 s later: within the tick tolerance of a 30 s interval, but the operator
+  // has not rebuilt its feed yet.
+  await getTripUpdates(fast, { now: NOW_MS + 28_000, mono: 28_000 });
+  assert.equal(calls.length, 1);
+  assert.equal(FEED_REBUILD_MS, 30_000);
+  await getTripUpdates(fast, { now: NOW_MS + 30_000, mono: 30_000 });
   assert.equal(calls.length, 2);
 });
