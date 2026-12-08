@@ -105,3 +105,7 @@
   seven sister repositories.
 - Check the route_id a Viva alert names when one comes (none was live on
   2026-12-08).
+
+## Next patch
+
+Review r2 minors: scene doc note that 999 also means outage, live next-retry delay, bilingual error for a cut body, frozen TripUpdates header (> 10 min) treated as stale.
