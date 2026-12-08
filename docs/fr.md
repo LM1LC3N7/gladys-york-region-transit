@@ -1,67 +1,161 @@
-# Template de démonstration
+# York Region Transit
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Les **prochains passages YRT et Viva** en temps réel et l’**état des lignes
+Viva** près de chez vous, dans Gladys.
 
-## Ce que vous obtenez
+Intégration non officielle : elle n’est ni affiliée à York Region Transit
+(YRT) ni à la municipalité régionale de York, ni approuvée par elles. Elle
+n’affiche aucun logo YRT ni Viva : la licence de données ouvertes YRT ne les
+couvre pas.
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+Elle a été essayée sur les vrais flux YRT, pas encore dans une vraie maison :
+dites-nous sur le forum Gladys comment elle se comporte chez vous.
 
-## Configuration
+## Démarrer en 3 étapes
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+Aucune connaissance technique ni aucun compte : il n’y a **rien à créer,
+aucune clé**.
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+1. **Vérifiez l’adresse de votre maison dans Gladys** : _Paramètres →
+   Maisons_. La maison doit avoir une position sur la carte. L’intégration
+   s’en sert pour trouver les arrêts proches. La position reste dans votre
+   Gladys.
+2. **Installez l’intégration** depuis le catalogue, et acceptez l’accès à la
+   position de la maison. Ouvrez sa page de configuration et cliquez sur
+   **Enregistrer**, sans rien remplir.
+3. Ouvrez l’onglet **Découverte** de l’intégration. Les 3 arrêts les plus
+   proches de chez vous y sont proposés, avec leur nom et la direction de
+   leurs lignes, ex. « YRT – Richmond Hill Centre Platform 8 (99 → Bernard
+   Terminal - NB) », ainsi que l’appareil **YRT – Viva**. Cliquez sur
+   **Ajouter** sur ceux que vous voulez.
 
-## Actions
+C’est tout. Vous avez maintenant les **prochains passages** à chaque arrêt et
+l’état des lignes Viva.
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+Le message en haut de la page de configuration vous dit quoi faire ensuite.
+Par exemple : « Prêt : 3 arrêts et les lignes à ajouter. Ouvrez l’onglet
+Découverte… ».
+
+Les noms des appareils commencent par **YRT –** : faciles à retrouver dans la
+liste des appareils de Gladys. Vous pouvez les renommer librement dans Gladys.
+
+### Afficher les passages sur le tableau de bord
+
+1. Ouvrez le tableau de bord, puis cliquez sur **Modifier**.
+2. Ajoutez un widget et choisissez **Passages YRT**.
+3. Choisissez l’arrêt, puis enregistrez.
+
+Le widget **État des lignes Viva** s’ajoute de la même façon.
+
+Les passages suivis en temps réel sont en vert. Les horaires prévus portent
+un **~** et sont en gris : « ~12 min » veut dire « prévu dans 12 minutes ».
+
+## D’où viennent les passages
+
+- **Autobus et Viva** : les prédictions en temps réel de YRT (GTFS-Realtime,
+  ouvertes, sans clé), lues une fois par minute pour tous vos arrêts à la
+  fois.
+- **Directions et descriptions des arrêts** : Transitous, un service
+  communautaire gratuit, interrogé au plus une fois par jour et par arrêt.
+- **État des lignes Viva** : les alertes de service YRT, lues toutes les 2
+  minutes.
+
+Quand un serveur YRT répond par une erreur, est surchargé (HTTP 429, 5xx) ou
+ne répond pas, l’intégration le laisse tranquille une minute, puis 2, 4…
+jusqu’à 6 heures, ou plus longtemps si le serveur le demande (`Retry-After`,
+plafonné à 6 heures). L’appareil de l’arrêt indique alors l’heure du prochain
+essai. Cette pause survit à un redémarrage de l’intégration.
+
+## Surveiller d’autres arrêts (travail, école…)
+
+Pour un arrêt loin de chez vous :
+
+1. En bas de la page de configuration, cliquez sur **Chercher un arrêt**.
+   Tapez une rue, un terminus ou le numéro de l’arrêt, ex. « Richmond Hill
+   Centre » ou « Yonge Elgin Mills ».
+2. La réponse liste les arrêts avec leur numéro et la direction de leurs
+   lignes, ex. `4461 — Richmond Hill Centre Platform 8 (99 → Bernard
+Terminal - NB)`.
+3. Copiez le numéro (`4461`) dans **Arrêts**, enregistrez, puis ajoutez
+   l’arrêt dans l’onglet **Découverte**.
+
+Le numéro est celui inscrit sur le panneau de l’arrêt YRT. Un terminus a son
+propre numéro pour tous ses quais (Richmond Hill Centre : `10`), et chaque
+quai a le sien (le quai 8 : `4461`).
+
+### Pour aller plus loin
+
+Le champ **Arrêts** accepte plusieurs numéros séparés par des virgules, un
+filtre de lignes après `@` et un nom après `:`.
+
+| Saisie                   | Signification                                |
+| ------------------------ | -------------------------------------------- |
+| `4461`                   | toutes les lignes qui passent à l’arrêt 4461 |
+| `4461@99`                | la ligne 99 seulement                        |
+| `4461@99\|86`            | les lignes 99 et 86                          |
+| `4461@99:Bus du travail` | la ligne 99, affichée « Bus du travail »     |
+| `9723@Viva Blue`         | Viva Blue à Richmond Hill Centre (pas la B)  |
+| `4461@98-99`             | la ligne de nuit de Yonge (98/99)            |
+
+Les lignes Viva portent leur nom affiché : `Viva Blue`, `Viva Blue B`,
+`Viva Purple`, `Viva Purple A`, `Viva Orange`, `Viva Yellow`.
+
+## Ce que contient chaque appareil
+
+**Arrêt :**
+
+- **Prochain passage**, **Passage 2**… : les minutes d’attente. 999 veut dire
+  qu’aucun passage n’arrive.
+- **Ligne du prochain passage**… : la ligne (« 99 », « Viva Blue »).
+- **Prochains passages** : un résumé, ex. `99 3 min · Viva Blue 11 min`.
+
+**Viva :** pour chaque ligne (Bleue, Violette, Orange, Jaune), un **état**
+(`Normal`, `Perturbé`, `Avis` ou `Inconnu`) et le **message** de l’alerte
+YRT. Un service interrompu ou réduit, ou de gros retards, sont une
+perturbation ; un détour ou une autre annonce, un avis. Les alertes qui ne
+visent qu’un arrêt ne changent pas l’état d’une ligne.
 
 ## Scènes
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+**Déclencheurs :**
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+- **Passage imminent** : un passage passe sous 1, 2, 3, 5, 10 ou 15 minutes.
+  Exemple : « quand le 99 est à 5 minutes, allumer l’entrée ».
+- **État d’une ligne modifié** : une ligne est perturbée, revient à la
+  normale ou reçoit un avis. Exemple : « si Viva Bleue est perturbée,
+  m’envoyer un message ».
 
-## Tableau de bord
+**Actions :**
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+- **Lire les prochains passages** : ex. un message chaque matin « Votre 99
+  passe dans {{minutes}} minutes ».
+- **Lire l’état d’une ligne** : renvoie l’état, le message YRT et `normal`
+  (vrai ou faux).
 
 ## Dépannage
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+| Message ou symptôme                                              | Que faire                                                                                               |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| « renseignez l’adresse de votre maison »                         | _Paramètres → Maisons_ : placez la maison sur la carte, puis enregistrez de nouveau la configuration.   |
+| « Gladys n’a pas partagé la position de votre maison »           | Réinstallez l’intégration en acceptant l’accès à la position, ou tapez des numéros d’arrêt.             |
+| Rien dans l’onglet Découverte                                    | Lisez le message de la page de configuration : il dit ce qui manque.                                    |
+| « L’arrêt … n’est pas dans la liste des arrêts YRT »             | Vérifiez le numéro sur le panneau. Un arrêt tout neuf arrive avec la version suivante de l’intégration. |
+| « YRT a mal répondu ces derniers temps : prochain essai dans … » | Rien à faire : l’intégration réessaie d’elle-même à ce moment-là.                                       |
+| Un arrêt reste à 999                                             | Aucun passage à venir (la nuit), ou un filtre de lignes qui ne correspond à aucune ligne de l’arrêt.    |
+
+## Vie privée, données et licences
+
+- La position de la maison ne sert qu’à chercher les arrêts proches, dans la
+  liste fournie avec l’intégration : elle n’est envoyée nulle part.
+- Contains public transit Information made available under YRT's Open Data
+  Licence (contient des informations de transport public mises à disposition
+  sous la [licence de données ouvertes YRT 2.0](https://www.yrt.ca/en/about-us/open-data-licence-agreement.aspx)) :
+  la liste des arrêts (tirée du GTFS statique YRT, par la copie que garde la
+  [Mobility Database](https://mobilitydatabase.org/feeds/gtfs/mdb-728), mise
+  à jour à chaque version), le temps réel et les alertes. Les données sont
+  fournies « en l’état », sans garantie de YRT.
+- YRT et Viva sont des noms de la municipalité régionale de York ; cette
+  intégration est non officielle, ni affiliée à elle, ni approuvée par elle.
+- Directions et descriptions des arrêts : [Transitous](https://transitous.org/sources/),
+  service communautaire gratuit, à partir des données YRT.
+- Code de l’intégration : licence Apache 2.0.
