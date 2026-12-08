@@ -1,6 +1,6 @@
 {
   "name": "gladys-york-region-transit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Gladys Assistant external integration for York Region Transit (YRT, Ontario): next bus and Viva departures in real time and Viva line status.",
   "type": "module",
