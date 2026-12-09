@@ -109,3 +109,5 @@
 ## Next patch
 
 Review r2 minors: scene doc note that 999 also means outage, live next-retry delay, bilingual error for a cut body, frozen TripUpdates header (> 10 min) treated as stale.
+
+- Port from gladys-mississauga-transit review r1 (5c0f60c): reading age and describeStop on the monotonic clock (a 1 h wall-clock step back served a stale board), line message bounded to 500 characters, headsign cut to 200 before the regexes (linear time), with their tests.
