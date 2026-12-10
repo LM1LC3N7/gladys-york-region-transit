@@ -124,5 +124,11 @@
     "file": "src/api/realtime.js",
     "from": "mono - feedCache.mono < maxAgeMs",
     "to": "now - feedCache.at < maxAgeMs"
+  },
+  {
+    "name": "the localized title is read as a plain text",
+    "file": "src/widgets/index.js",
+    "from": "name !== null && typeof name === 'object'",
+    "to": "false"
   }
 ]
