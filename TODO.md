@@ -2,6 +2,11 @@
 
 ## Decisions
 
+- **Outage** (2026-12-31, from gladys-edmonton-transit): 3 failed reads in a row
+  and 170 s since the first; the approaches are forgotten after 5 min of
+  failures. The pauses of `src/api/http.js` (1, 2, 4… min after a 429 or a 5xx)
+  make a failure of 4 min last about 7 min here: some thresholds are still lost
+  then.
 - **"Departure approaching" (2026-12-31)**: `src/scenes/triggers.js` follows a
   passage: one run, its calls less than 10 minutes apart when the code covers
   several stops. The memory is lost at a restart. An event Gladys refuses is not
@@ -69,8 +74,8 @@
   - alerts feed: an empty body or one without a header timestamp is a decode
     error (never "every line normal"); a header older than 10 min
     (`STALE_FEED_SECONDS`) makes every line `unknown` (`src/api/lines.js`);
-  - outage (`src/devices/outage.js`): 3 failed reads in a row, or 5 min since
-    the first, publish once 999 / empty route / "No data right now" (stops)
+  - outage (`src/devices/outage.js`): 3 failed reads in a row (and 3 min since
+    the first, since 2026-12-31) publish 999 / empty route / "No data right now" (stops)
     and `Unknown` (lines), drop the scene memory of the device (no event
     across the hole), and the status line says it (not "connected" when every
     created device is down). 999 is the existing "no departure" sentinel: an

@@ -61,16 +61,15 @@ un **~** et sont en gris : « ~12 min » veut dire « prévu dans 12 minutes ».
 - **État des lignes Viva** : les alertes de service YRT, lues toutes les 2
   minutes.
 
-Quand un serveur YRT répond par une erreur, est surchargé (HTTP 429, 5xx) ou
-ne répond pas, l’intégration le laisse tranquille une minute, puis 2, 4…
-jusqu’à 6 heures, ou plus longtemps si le serveur le demande (`Retry-After`,
-plafonné à 6 heures). Cette pause survit à un redémarrage de l’intégration.
-Une lecture manquée ne change rien sur les appareils ; après 3 lectures
-manquées de suite (ou 5 minutes), ils affichent 999 et une ligne vide
-(arrêts), `Inconnu` (lignes Viva) et « Pas de données pour l’instant » dans
-le résumé, et la ligne d’état de l’intégration indique le prochain essai,
-jusqu’à la prochaine bonne lecture. Les widgets et les actions de scène le
-disent aussi.
+Quand un serveur YRT répond par une erreur, est surchargé (HTTP 429, 5xx) ou ne
+répond pas, l’intégration le laisse tranquille une minute, puis 2, 4… jusqu’à 6
+heures, ou plus longtemps si le serveur le demande (`Retry-After`, plafonné à 6
+heures). Cette pause survit à un redémarrage de l’intégration. Une lecture
+manquée ne change rien sur les appareils ; après environ 3 minutes d’échecs (au
+moins 3 lectures manquées de suite), ils affichent 999 et une ligne vide
+(arrêts), `Inconnu` (lignes Viva) et « Pas de données pour l’instant » dans le
+résumé, et la ligne d’état de l’intégration indique le prochain essai, jusqu’à
+la prochaine bonne lecture. Les widgets et les actions de scène le disent aussi.
 
 ## Surveiller d’autres arrêts (travail, école…)
 
